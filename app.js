@@ -18,19 +18,27 @@ const Review =require("./models/review.js");
 const listingRouter=require("./routes/listing.js");
 const reviewRouter=require("./routes/review.js");
 const userRouter=require("./routes/user.js");
-const dbUrl=process.env.ATLASDB_URL;
+const dbUrl=process.env.MONGODB_URI || (
+    process.env.NODE_ENV === "production"
+        ? process.env.ATLASDB_URL
+        : "mongodb://127.0.0.1:27017/wanderlust"
+);
+const sessionSecret=process.env.SECRET || (
+    process.env.NODE_ENV === "production"
+        ? undefined
+        : "wanderlust-local-development-secret"
+);
 const flash=require("connect-flash");
 const passport=require("passport");
 const LocalStrategy=require("passport-local");
 const User=require("./models/user.js");
 
-main()
-.then(() => {
-    console.log("connected to DB");
-} ) 
-.catch ((err)=> {
-    console.log(err);
-});
+if (!dbUrl) {
+    throw new Error("Set ATLASDB_URL or MONGODB_URI before starting in production.");
+}
+if (!sessionSecret) {
+    throw new Error("Set SECRET before starting in production.");
+}
 
 async function main() {
     await mongoose.connect(dbUrl);
@@ -46,14 +54,14 @@ app.use(express.static(path.join(__dirname,"/public")));
 const store =MongoStore.create({
     mongoUrl:dbUrl,
     crypto:{
-        secret:process.env.SECRET,
+        secret:sessionSecret,
     },
     touchAfter:24*3600,
 });
 
 const sessionOptions ={
     store:store,
-    secret:process.env.SECRET,
+    secret:sessionSecret,
     resave:false,
     saveUninitialized:true,
     cookie:{
@@ -85,7 +93,9 @@ app.use((req,res,next) => {
     next();
 });
 
-
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 
 app.use("/listings",listingRouter);
 app.use("/listings/:id/reviews",reviewRouter);
@@ -101,6 +111,15 @@ app.use((err,req,res,next)=> {
   res.status(statusCode).render("listings/error.ejs",{message});    
 } );
 
-app.listen(8080,()=> {
-    console.log("server is listening ");
-});
+const port=process.env.PORT || 8080;
+main()
+    .then(() => {
+        console.log("connected to DB");
+        app.listen(port, () => {
+            console.log(`Server listening on http://localhost:${port}`);
+        });
+    })
+    .catch((err) => {
+        console.error("Failed to connect to the database:", err);
+        process.exitCode = 1;
+    });

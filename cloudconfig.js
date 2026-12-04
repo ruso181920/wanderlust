@@ -1,28 +1,49 @@
-const cloudinary = require('cloudinary');
-const msc = require('multer-storage-cloudinary');
+const path = require("path");
+const crypto = require("crypto");
+let storage;
+let cloudinary;
 
-// Configure the v2 instance
-cloudinary.v2.config({
-    cloud_name: process.env.CLOUD_NAME,
-    api_key: process.env.CLOUD_API_KEY,
-    api_secret: process.env.CLOUD_API_SECRET,
-});
+const hasCloudinaryConfig = [
+    process.env.CLOUD_NAME,
+    process.env.CLOUD_API_KEY,
+    process.env.CLOUD_API_SECRET,
+].every(Boolean);
 
-// Support both export shapes: older versions export the constructor as
-// `module.exports = CloudinaryStorage` while newer versions export
-// an object with `{ CloudinaryStorage }`.
-const CloudinaryStorage = msc.CloudinaryStorage || msc;
+if (hasCloudinaryConfig) {
+    const cloudinaryModule = require("cloudinary");
+    const multerStorageCloudinary = require("multer-storage-cloudinary");
+    const CloudinaryStorage =
+        multerStorageCloudinary.CloudinaryStorage || multerStorageCloudinary;
 
-// Pass the full cloudinary module (so multer-storage-cloudinary can access `.v2`)
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: 'wanderlust_DEV',
-    allowedFormats: ['png', 'jpg', 'jpeg'],
-  },
-});
+    cloudinaryModule.v2.config({
+        cloud_name: process.env.CLOUD_NAME,
+        api_key: process.env.CLOUD_API_KEY,
+        api_secret: process.env.CLOUD_API_SECRET,
+    });
+
+    storage = new CloudinaryStorage({
+        cloudinary: cloudinaryModule,
+        params: {
+            folder: "wanderlust_DEV",
+            allowedFormats: ["png", "jpg", "jpeg"],
+        },
+    });
+    cloudinary = cloudinaryModule.v2;
+} else {
+    const uploadDirectory = path.join(__dirname, "public", "uploads");
+
+    storage = require("multer").diskStorage({
+        destination: uploadDirectory,
+        filename(req, file, callback) {
+            callback(
+                null,
+                `${crypto.randomBytes(16).toString("hex")}${path.extname(file.originalname).toLowerCase()}`
+            );
+        },
+    });
+}
 
 module.exports = {
-  cloudinary: cloudinary.v2,
-  storage,
+    cloudinary,
+    storage,
 };

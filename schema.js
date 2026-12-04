@@ -10,7 +10,7 @@ module.exports.listingSchema=Joi.object({
  price:Joi.number().required().min(0),
  image: Joi.object({
     url: Joi.string().allow("", null),
-    filename: Joi.string() // Optional, since it's commented in your Mongoose schema
+    filename: Joi.string() 
 })
  })
 });

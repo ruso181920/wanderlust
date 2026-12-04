@@ -1,65 +1,46 @@
-<% layout("/layouts/boilerplate")%>
-  <div class="row mt-3">
-  <div class="col-6 offset-3 " >
-     <h3>Create new Listing</h3>
-    <form  method="POST" action="/listings" novalidate class=" needs-validation" enctype="multipart/form-data" >
-       <div class="mb-3">
-        <label for="title"  class="form-label">Title</label>
-           <input name="listing[title]"  placeholder="Enter a catchy title" type="text" class="form-control" required >
-        
-           <div class="valid-feedback">Title looks good!</div>
-         </div>
-         
-         <div class="mb-3">
-         <label for="description"  class="form-label"  >Description</label>
-         <textarea name="listing[description]" required  class="form-control" >Give Description </textarea>
-           
-       <div class="invalid-feedback">Please provide a short description!</div>
-
+<% layout("/layouts/boilerplate") %>
+<div class="row mt-3">
+  <div class="col-6 offset-3">
+    <h3>Create new Listing</h3>
+    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input name="listing[title]" placeholder="Enter a catchy title" type="text" class="form-control" required>
+        <div class="valid-feedback">Title looks good!</div>
       </div>
 
-       <!-- <div class="mb-3">
-        <label for="image"  class="form-label">Image link</label>
-         <input name="listing[image][url]" required  placeholder="enter image URL/Link" type="text" class="form-control" >
-         </div> -->
-
-         
-
-       <div class="mb-3">
-        <label for="image"  class="form-label">Upload Listing Image </label>
-         <input name="listing[image]"    type="file" class="form-control" required >
-         required
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea name="listing[description]" placeholder="Give Description" required class="form-control"></textarea>
+        <div class="invalid-feedback">Please provide a short description!</div>
       </div>
 
-         <div class="row">
-          <div class="mb-3 col-4">
-        <label for="price"  class="form-label">Price</label>
-         <input name="listing[price]" required  placeholder="2000"   class="form-control">
-      
-         <div class="invalid-feedback">Please enter a valid price!</div>
-
+      <div class="mb-3">
+        <label for="image" class="form-label">Upload Listing Image</label>
+        <input name="listing[image]" type="file" class="form-control" required>
       </div>
 
-         <div class="mb-3 col-8">
-        <label for="country"  class="form-label">Country</label>
-         <input name="listing[country]" required  placeholder="India" type="text" class="form-control" >
-     
-               <div class="invalid-feedback">Country name should be valid!</div>
+      <div class="row">
+        <div class="mb-3 col-4">
+          <label for="price" class="form-label">Price</label>
+          <input name="listing[price]" required placeholder="2000" type="number" min="0" class="form-control">
+          <div class="invalid-feedback">Please enter a valid price!</div>
+        </div>
 
-      </div  >
+        <div class="mb-3 col-8">
+          <label for="country" class="form-label">Country</label>
+          <input name="listing[country]" required placeholder="India" type="text" class="form-control">
+          <div class="invalid-feedback">Country name should be valid!</div>
+        </div>
+      </div>
 
-         </div>
+      <div class="mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input name="listing[location]" required placeholder="Begusarai" type="text" class="form-control">
+        <div class="invalid-feedback">Kindly provide the valid location!</div>
+      </div>
 
-         <div  class="mb-3">
-        <label for="location"  class="form-label">Location</label>
-         <input name="listing[location]" required  placeholder="Begusarai" type="text" class="form-control" >
-         
-         <div class="invalid-feedback">Kindly provide the valid location!</div>
-
-      </div>        
-           <button class="btn btn-dark add-btn mt-3 mb-3">Add</button>  
-    <br><br>
-          </form>
-    </div>
-    </div>
-
+      <button class="btn btn-dark add-btn mt-3 mb-3">Add</button>
+    </form>
+  </div>
+</div>
