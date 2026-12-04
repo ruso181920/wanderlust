@@ -1,5 +1,7 @@
 const Listing=require("../models/listing");
-
+const mbxGeocoding = require('@mapbox/mapbox-sdk/services/tilesets');
+const mapToken=process.env.MAP_TOKEN;
+const geocodingClient=mbxGeocoding({accessToken:mapToken});
 
 module.exports.index= async (req,res)=> {
    const allListings= await Listing.find({});
@@ -27,6 +29,13 @@ module.exports.showListing=async(req,res)=> {
 };
 
 module.exports.createListing=async (req,res,next) => {
+   let response= await geocodingClient
+   .forwardGeocode({
+   query: req.body.listing.location,
+   limit: 1
+   })
+  .send();
+
     const newListing= new Listing(req.body.listing);
      newListing.owner=req.user._id;
      // Prefer uploaded file (Cloudinary via multer). If no file was uploaded,
@@ -40,7 +49,8 @@ module.exports.createListing=async (req,res,next) => {
      } else if (req.body && req.body.listing && req.body.listing.image && req.body.listing.image.url) {
          newListing.image = { url: req.body.listing.image.url, filename: '' };
      }
-     await newListing.save();
+     newListing.geometry=response.body.features[0].geometry;
+     let savedListing=await newListing.save();
     req.flash("success","New listing added" )
     res.redirect("/listings");
       
